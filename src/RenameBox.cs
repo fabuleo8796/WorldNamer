@@ -48,6 +48,14 @@ internal static class RenameBox
         Close();
     }
 
+    /// The mod is being switched off: close the box and remove it.
+    public static void Shutdown()
+    {
+        Close();
+        if (root != null) UnityEngine.Object.Destroy(root);
+        root = null;
+    }
+
     public static void Close()
     {
         if (root == null) return;

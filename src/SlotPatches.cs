@@ -51,9 +51,23 @@ internal static class SlotPatches
     internal static bool IsRenamable(SaveSlotMetaData data) =>
         data != null && !data.IsEmptySlot && !string.IsNullOrEmpty(data.WorldGuid);
 
+    static readonly System.Collections.Generic.Dictionary<System.IntPtr, (TMPro.TMP_Text text, string map)> named = new();
+    static readonly System.Collections.Generic.List<GameObject> pencils = new();
+
+    /// The mod is being switched off: every slot shows its map's name again and the pencils go.
+    internal static void Shutdown()
+    {
+        foreach (var (text, map) in named.Values)
+            try { if (text != null) text.text = map; } catch { /* its menu is gone */ }
+        named.Clear();
+        foreach (var p in pencils) if (p != null) UnityEngine.Object.Destroy(p);
+        pencils.Clear();
+    }
+
     internal static void ApplyName(SaveSlotView view, SaveSlotMetaData data)
     {
         if (view == null || view.mapNameText == null || !IsRenamable(data)) return;
+        named[view.mapNameText.Pointer] = (view.mapNameText, data.MapDisplayName);
         view.mapNameText.text = WorldNames.TryGet(data.WorldGuid, out var name) ? name : data.MapDisplayName;
         PlacePencil(view);
     }
@@ -98,6 +112,7 @@ internal static class SlotPatches
     static GameObject BuildPencil(RectTransform nameRect, SaveSlotButton slot)
     {
         var go = new GameObject(PencilName);
+        pencils.Add(go);
         go.layer = nameRect.gameObject.layer;
         var rect = go.AddComponent<RectTransform>();
         rect.SetParent(nameRect, false);
