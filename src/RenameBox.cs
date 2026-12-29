@@ -42,8 +42,12 @@ internal static class RenameBox
     public static void Save()
     {
         if (!IsOpen) return;
-        WorldNames.Set(worldGuid, input.text);
-        if (slot != null && slot.view != null) SlotPatches.ApplyName(slot.view, slot.Data);
+        if (!WorldNames.Set(worldGuid, input.text))
+        {
+            message.text = "Couldn't save the name. Try again.";
+            return;
+        }
+        if (slot != null && slot.view != null) slot.view.ApplyMapName(slot.Data);
         Plugin.Logger.LogInfo($"Renamed world {worldGuid} to \"{WorldNames.Clean(input.text)}\"");
         Close();
     }

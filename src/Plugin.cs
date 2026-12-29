@@ -27,6 +27,7 @@ public class Plugin : BasePlugin
         host.AddComponent<RenameDriver>();
         harmony = new Harmony(Guid);
         harmony.PatchAll(typeof(SlotPatches));
+        SlotPatches.RefreshExistingSlots();
         Log.LogInfo($"Fabuleo's World Namer loaded ({WorldNames.Count} custom name(s))");
     }
 

@@ -36,21 +36,25 @@ internal static class WorldNames
     }
 
     /// An empty name removes the custom name (the slot shows its map again).
-    public static void Set(string worldGuid, string name)
+    public static bool Set(string worldGuid, string name)
     {
-        if (string.IsNullOrEmpty(worldGuid)) return;
+        if (string.IsNullOrEmpty(worldGuid)) return false;
         name = Clean(name);
-        if (name.Length == 0) names.Remove(worldGuid); else names[worldGuid] = name;
+        var updated = new Dictionary<string, string>(names, names.Comparer);
+        if (name.Length == 0) updated.Remove(worldGuid); else updated[worldGuid] = name;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             var tmp = FilePath + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(names, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(tmp, JsonSerializer.Serialize(updated, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(tmp, FilePath, true);
+            names = updated;
+            return true;
         }
         catch (Exception e)
         {
             Plugin.Logger.LogError($"Couldn't save world names: {e.Message}");
+            return false;
         }
     }
 
